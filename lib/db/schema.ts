@@ -80,6 +80,7 @@ export const products = pgTable('products', {
 export const siteSettings = pgTable('site_settings', {
   id: uuid('id').primaryKey().defaultRandom(),
   heroVideoUrl: text('hero_video_url'),
+  heroVideoTitle: text('hero_video_title').notNull().default(''),
   heroPosterUrl: text('hero_poster_url'),
   homeTagline: text('home_tagline').notNull().default(''),
   homeArtistStatement: text('home_artist_statement').notNull().default(''),
@@ -87,6 +88,7 @@ export const siteSettings = pgTable('site_settings', {
   aboutStatementQuote: text('about_statement_quote').notNull().default(''),
   aboutPortraitUrl: text('about_portrait_url'),
   aboutStudioUrl: text('about_studio_url'),
+  interiorArtDescription: text('interior_art_description').notNull().default(''),
   contactEmail: text('contact_email').notNull().default(''),
   instagramHandle: text('instagram_handle').notNull().default(''),
   pinterestHandle: text('pinterest_handle').notNull().default(''),

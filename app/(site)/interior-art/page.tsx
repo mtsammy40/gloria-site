@@ -1,5 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { db } from '@/lib/db';
+import { getSiteSettings } from '@/lib/content/settings';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -33,7 +35,17 @@ const SPACES: { alt: string; src: string | null }[] = [
   { alt: 'Residential hallway', src: null },
 ];
 
-export default function InteriorArtPage() {
+export default async function InteriorArtPage() {
+  let description =
+    'A bespoke curation and commission service for homes, offices, and hospitality spaces in Nairobi and beyond. We find — or make — the piece that completes a room.';
+
+  try {
+    const settings = await getSiteSettings(db);
+    if (settings.interiorArtDescription) description = settings.interiorArtDescription;
+  } catch {
+    // DB not seeded yet — render with default
+  }
+
   return (
     <>
       {/* ── Split hero ────────────────────────────────────────────────── */}
@@ -56,8 +68,7 @@ export default function InteriorArtPage() {
             Art that belongs in your space
           </h1>
           <p className="font-sans text-base text-obsidian/70 leading-relaxed max-w-md mb-8">
-            A bespoke curation and commission service for homes, offices, and hospitality spaces in
-            Nairobi and beyond. We find — or make — the piece that completes a room.
+            {description}
           </p>
           <Link
             href="/contact"

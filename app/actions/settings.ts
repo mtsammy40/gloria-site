@@ -19,12 +19,14 @@ export async function updateSettingsAction(
     homeArtistStatement: formData.get('homeArtistStatement')?.toString().trim() ?? '',
     aboutBio: formData.get('aboutBio')?.toString().trim() ?? '',
     aboutStatementQuote: formData.get('aboutStatementQuote')?.toString().trim() ?? '',
+    interiorArtDescription: formData.get('interiorArtDescription')?.toString().trim() ?? '',
     contactEmail: formData.get('contactEmail')?.toString().trim() ?? '',
     instagramHandle: formData.get('instagramHandle')?.toString().trim() ?? '',
     pinterestHandle: formData.get('pinterestHandle')?.toString().trim() ?? '',
     mailingBannerHeading: formData.get('mailingBannerHeading')?.toString().trim() ?? '',
     mailingBannerSubheading: formData.get('mailingBannerSubheading')?.toString().trim() ?? '',
     heroVideoUrl: formData.get('heroVideoUrl')?.toString().trim() || null,
+    heroVideoTitle: formData.get('heroVideoTitle')?.toString().trim() ?? '',
     shippingFeeKenyaKes: parseInt(formData.get('shippingFeeKenyaKes')?.toString() ?? '0', 10) || 0,
     shippingFeeInternationalKes:
       parseInt(formData.get('shippingFeeInternationalKes')?.toString() ?? '0', 10) || 0,
@@ -78,6 +80,7 @@ export async function updateSettingsAction(
   revalidatePath('/contact');
   revalidatePath('/portfolio');
   revalidatePath('/shop');
+  revalidatePath('/interior-art');
 
   return { type: 'success' };
 }

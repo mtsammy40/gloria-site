@@ -17,18 +17,18 @@ export function MailingListForm({ heading, subheading }: Props) {
 
   return (
     <div className="max-w-2xl">
-      <p className="font-sans text-[10px] uppercase tracking-[0.2em] text-ivory/40 mb-6">
+      <p className="font-sans text-[10px] uppercase tracking-[0.2em] text-obsidian/50 mb-6">
         Stay Close
       </p>
       <h2
-        className="font-display font-semibold text-ivory mb-10 leading-tight"
+        className="font-display font-semibold text-obsidian mb-10 leading-tight"
         style={{ fontSize: 'clamp(36px, 5vw, 68px)' }}
       >
         {heading}
       </h2>
 
       {isDone ? (
-        <p className="font-sans text-sm text-ivory/70 leading-relaxed">{state.message}</p>
+        <p className="font-sans text-sm text-obsidian/70 leading-relaxed">{state.message}</p>
       ) : (
         <form action={action} className="flex flex-col sm:flex-row gap-0">
           <div className="flex-1 max-w-sm">
@@ -41,13 +41,13 @@ export function MailingListForm({ heading, subheading }: Props) {
               name="email"
               placeholder="Your email"
               required
-              className="w-full bg-transparent border border-ivory/25 text-ivory placeholder:text-ivory/35 px-5 py-4 text-sm font-sans focus:outline-none focus:border-ivory/50 transition-colors"
+              className="w-full bg-transparent border border-obsidian/30 text-obsidian placeholder:text-obsidian/40 px-5 py-4 text-sm font-sans focus:outline-none focus:border-obsidian/60 transition-colors"
             />
           </div>
           <button
             type="submit"
             disabled={pending}
-            className="bg-ivory text-obsidian px-8 py-4 text-[10px] uppercase tracking-[0.18em] font-sans hover:bg-sage hover:text-ivory transition-colors disabled:opacity-50 shrink-0"
+            className="bg-obsidian text-ivory px-8 py-4 text-[10px] uppercase tracking-[0.18em] font-sans hover:bg-sage-deep transition-colors disabled:opacity-50 shrink-0"
           >
             {pending ? 'Joining…' : 'Join'}
           </button>
@@ -55,11 +55,11 @@ export function MailingListForm({ heading, subheading }: Props) {
       )}
 
       {subheading && !isDone && (
-        <p className="mt-4 font-sans text-xs text-ivory/35 leading-relaxed">{subheading}</p>
+        <p className="mt-4 font-sans text-xs text-obsidian/50 leading-relaxed">{subheading}</p>
       )}
 
       {state.type === 'error' && (
-        <p className="mt-3 text-xs font-sans text-ivory/60" role="alert">
+        <p className="mt-3 text-xs font-sans text-obsidian/70" role="alert">
           {state.message}
         </p>
       )}
