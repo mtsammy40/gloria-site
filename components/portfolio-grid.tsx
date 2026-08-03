@@ -26,10 +26,10 @@ export function PortfolioGrid({ artworks, mediums }: Props) {
             key={tab}
             onClick={() => setActiveFilter(tab)}
             className={[
-              'px-4 py-2 text-xs uppercase tracking-widest font-sans transition-colors',
+              'px-4 py-2 text-xs uppercase tracking-widest font-sans transition-colors border-b-2',
               activeFilter === tab
-                ? 'text-mauve border-b-2 border-mauve -mb-[25px] pb-[23px]'
-                : 'text-obsidian/40 hover:text-obsidian/70',
+                ? 'text-mauve border-mauve'
+                : 'text-obsidian/40 border-transparent hover:text-obsidian/70',
             ].join(' ')}
           >
             {tab}

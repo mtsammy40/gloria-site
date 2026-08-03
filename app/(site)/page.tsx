@@ -43,40 +43,6 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* ── Hero: statement ──────────────────────────────────────────────── */}
-      <section className="relative bg-obsidian px-6 lg:px-10 pt-12 pb-14 lg:pt-16 lg:pb-20 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-obsidian via-obsidian to-sage-deep/10 pointer-events-none" />
-
-        <div className="relative max-w-4xl">
-          {/* Eyebrow */}
-          <p className="font-sans text-[10px] uppercase tracking-[0.22em] text-ivory/30 mb-8">
-            <span className="text-sage/70 mr-2">01</span>— Home
-          </p>
-
-          {/* Headline + statement */}
-          <h1
-            className="font-display font-bold text-ivory leading-none mb-8"
-            style={{ fontSize: 'clamp(54px, 8.5vw, 112px)' }}
-          >
-            {taglineBody}{' '}
-            <em className="text-mauve">{taglineAccent}</em>
-          </h1>
-
-          <div className="border-t border-ivory/[0.08] pt-6 flex flex-col sm:flex-row sm:items-end gap-4 sm:gap-10">
-            <p className="font-sans text-ivory/55 text-sm leading-relaxed max-w-[340px]">
-              {artistStatement}
-            </p>
-            <Link
-              href="#selected-works"
-              className="shrink-0 flex items-center gap-3 font-sans text-[9px] uppercase tracking-[0.22em] text-ivory/35 hover:text-sage transition-colors"
-            >
-              <span className="w-8 h-px bg-current inline-block shrink-0" />
-              Scroll to enter the studio
-            </Link>
-          </div>
-        </div>
-      </section>
-
       {/* ── Hero: studio film ─────────────────────────────────────────────── */}
       <section className="relative h-[70vh] lg:h-[85vh] min-h-[420px] bg-sage-deep overflow-hidden">
         {heroVideoUrl ? (
@@ -115,6 +81,40 @@ export default async function HomePage() {
             </span>
           </div>
         )}
+      </section>
+
+      {/* ── Hero: statement ──────────────────────────────────────────────── */}
+      <section className="relative bg-obsidian px-6 lg:px-10 pt-12 pb-14 lg:pt-16 lg:pb-20 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-obsidian via-obsidian to-sage-deep/10 pointer-events-none" />
+
+        <div className="relative max-w-4xl mx-auto flex flex-col items-center text-center">
+          {/* Eyebrow */}
+          <p className="font-sans text-[10px] uppercase tracking-[0.22em] text-ivory/30 mb-8">
+            <span className="text-sage/70 mr-2">01</span>— Home
+          </p>
+
+          {/* Headline + statement */}
+          <h1
+            className="font-display font-bold text-ivory leading-none mb-8"
+            style={{ fontSize: 'clamp(54px, 8.5vw, 112px)' }}
+          >
+            {taglineBody}{' '}
+            <em className="text-mauve">{taglineAccent}</em>
+          </h1>
+
+          <div className="border-t border-ivory/[0.08] pt-6 flex flex-col items-center gap-4 sm:gap-6">
+            <p className="font-sans text-ivory/55 text-sm leading-relaxed max-w-[340px]">
+              {artistStatement}
+            </p>
+            <Link
+              href="#selected-works"
+              className="shrink-0 flex items-center gap-3 font-sans text-[9px] uppercase tracking-[0.22em] text-ivory/35 hover:text-sage transition-colors"
+            >
+              <span className="w-8 h-px bg-current inline-block shrink-0" />
+              Scroll to enter the studio
+            </Link>
+          </div>
+        </div>
       </section>
 
       {/* ── Selected Works ───────────────────────────────────────────────── */}
