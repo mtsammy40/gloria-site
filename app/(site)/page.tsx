@@ -14,6 +14,7 @@ export const metadata: Metadata = {
 export default async function HomePage() {
   let heroVideoUrl: string | null = null;
   let heroPosterUrl: string | null = null;
+  let heroVideoTitle = 'Studio Film · Loop';
   let tagline = 'Art that holds its ground.';
   let artistStatement =
     'I paint because the world needs more slowness. Each piece is an act of attention — to colour, to surface, to what stays when everything else has moved on.';
@@ -27,6 +28,7 @@ export default async function HomePage() {
     ]);
     heroVideoUrl = settings.heroVideoUrl ?? null;
     heroPosterUrl = settings.heroPosterUrl ?? null;
+    if (settings.heroVideoTitle) heroVideoTitle = settings.heroVideoTitle;
     if (settings.homeTagline) tagline = settings.homeTagline;
     if (settings.homeArtistStatement) artistStatement = settings.homeArtistStatement;
     featuredArtworks = artworks;
@@ -41,78 +43,78 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* ── Hero ─────────────────────────────────────────────────────────── */}
-      <section className="h-[100svh] min-h-[600px] overflow-hidden flex">
-        {/* Left text panel */}
-        <div className="relative flex flex-col justify-between bg-obsidian w-full lg:w-[54%] shrink-0 px-6 lg:px-10 pt-10 pb-14 lg:pt-16 lg:pb-20 overflow-hidden">
-          {/* Subtle sage atmosphere on mobile (right panel hidden) */}
-          <div className="absolute inset-0 bg-gradient-to-br from-obsidian via-obsidian to-sage-deep/10 pointer-events-none lg:hidden" />
+      {/* ── Hero: statement ──────────────────────────────────────────────── */}
+      <section className="relative bg-obsidian px-6 lg:px-10 pt-12 pb-14 lg:pt-16 lg:pb-20 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-obsidian via-obsidian to-sage-deep/10 pointer-events-none" />
 
+        <div className="relative max-w-4xl">
           {/* Eyebrow */}
-          <p className="relative font-sans text-[10px] uppercase tracking-[0.22em] text-ivory/30">
+          <p className="font-sans text-[10px] uppercase tracking-[0.22em] text-ivory/30 mb-8">
             <span className="text-sage/70 mr-2">01</span>— Home
           </p>
 
           {/* Headline + statement */}
-          <div className="relative">
-            <h1
-              className="font-display font-bold text-ivory leading-none mb-8"
-              style={{ fontSize: 'clamp(54px, 8.5vw, 112px)' }}
-            >
-              {taglineBody}{' '}
-              <em className="text-mauve">{taglineAccent}</em>
-            </h1>
+          <h1
+            className="font-display font-bold text-ivory leading-none mb-8"
+            style={{ fontSize: 'clamp(54px, 8.5vw, 112px)' }}
+          >
+            {taglineBody}{' '}
+            <em className="text-mauve">{taglineAccent}</em>
+          </h1>
 
-            <div className="border-t border-ivory/[0.08] pt-6 flex flex-col sm:flex-row sm:items-end gap-4 sm:gap-10">
-              <p className="font-sans text-ivory/55 text-sm leading-relaxed max-w-[340px]">
-                {artistStatement}
-              </p>
-              <Link
-                href="#selected-works"
-                className="shrink-0 flex items-center gap-3 font-sans text-[9px] uppercase tracking-[0.22em] text-ivory/35 hover:text-sage transition-colors"
-              >
-                <span className="w-8 h-px bg-current inline-block shrink-0" />
-                Scroll to enter the studio
-              </Link>
-            </div>
+          <div className="border-t border-ivory/[0.08] pt-6 flex flex-col sm:flex-row sm:items-end gap-4 sm:gap-10">
+            <p className="font-sans text-ivory/55 text-sm leading-relaxed max-w-[340px]">
+              {artistStatement}
+            </p>
+            <Link
+              href="#selected-works"
+              className="shrink-0 flex items-center gap-3 font-sans text-[9px] uppercase tracking-[0.22em] text-ivory/35 hover:text-sage transition-colors"
+            >
+              <span className="w-8 h-px bg-current inline-block shrink-0" />
+              Scroll to enter the studio
+            </Link>
           </div>
         </div>
+      </section>
 
-        {/* Right visual panel — sage, hidden on mobile */}
-        <div className="hidden lg:block lg:flex-1 relative bg-sage-deep overflow-hidden">
-          {heroVideoUrl ? (
-            <video
-              src={heroVideoUrl}
-              poster={heroPosterUrl ?? undefined}
-              autoPlay
-              muted
-              loop
-              playsInline
-              className="absolute inset-0 w-full h-full object-cover"
-            />
-          ) : (
-            <div className="absolute inset-0 bg-gradient-to-br from-sage/15 via-sage-deep to-obsidian/50" />
-          )}
+      {/* ── Hero: studio film ─────────────────────────────────────────────── */}
+      <section className="relative h-[70vh] lg:h-[85vh] min-h-[420px] bg-sage-deep overflow-hidden">
+        {heroVideoUrl ? (
+          <video
+            src={heroVideoUrl}
+            poster={heroPosterUrl ?? undefined}
+            autoPlay
+            muted
+            loop
+            playsInline
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+        ) : (
+          <div className="absolute inset-0 bg-gradient-to-br from-sage/15 via-sage-deep to-obsidian/50" />
+        )}
 
-          {/* Studio film label */}
-          <div className="absolute bottom-8 right-8 z-10 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full border border-ivory/20 flex items-center justify-center">
+        {/* Scrim so the title stays legible over any footage */}
+        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-obsidian/70 to-transparent pointer-events-none" />
+
+        {heroVideoTitle && (
+          <div className="absolute bottom-6 left-6 lg:bottom-10 lg:left-10 z-10 flex items-center gap-3">
+            <div className="w-9 h-9 rounded-full border border-ivory/30 flex items-center justify-center shrink-0">
               <svg
                 width="9"
                 height="11"
                 viewBox="0 0 9 11"
                 fill="none"
                 aria-hidden="true"
-                className="text-ivory/50 ml-0.5"
+                className="text-ivory/70 ml-0.5"
               >
                 <path d="M0 0L9 5.5L0 11V0Z" fill="currentColor" />
               </svg>
             </div>
-            <span className="font-sans text-[9px] uppercase tracking-[0.22em] text-ivory/35">
-              Studio Film · Loop
+            <span className="font-sans text-[10px] uppercase tracking-[0.22em] text-ivory/70">
+              {heroVideoTitle}
             </span>
           </div>
-        </div>
+        )}
       </section>
 
       {/* ── Selected Works ───────────────────────────────────────────────── */}

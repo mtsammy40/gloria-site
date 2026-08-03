@@ -67,6 +67,15 @@ export function ContentForm({ settings, action }: Props) {
               className={input}
             />
           </Field>
+          <Field label="Hero video title (overlay, bottom left)">
+            <input
+              type="text"
+              name="heroVideoTitle"
+              defaultValue={settings.heroVideoTitle}
+              placeholder="Studio Film · Loop"
+              className={input}
+            />
+          </Field>
           <Field label="Hero poster image">
             {posterPreview && (
               <div className="relative w-full h-40 bg-obsidian/5 rounded overflow-hidden mb-2">
@@ -136,6 +145,18 @@ export function ContentForm({ settings, action }: Props) {
                 if (f) setStudioPreview(URL.createObjectURL(f));
               }}
               className={fileInput}
+            />
+          </Field>
+        </Section>
+
+        {/* ─── Interior Art page ─── */}
+        <Section heading="Interior Art page">
+          <Field label="Description">
+            <textarea
+              name="interiorArtDescription"
+              rows={4}
+              defaultValue={settings.interiorArtDescription}
+              className={`${input} resize-none`}
             />
           </Field>
         </Section>

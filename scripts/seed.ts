@@ -53,6 +53,9 @@ async function seed() {
       homeTagline: 'Art that holds its ground.',
       homeArtistStatement:
         'Gloriah Mutheu Mwangangi works with acrylics, oils, and found materials, drawing from the landscapes and colour fields of East Africa — abstracted until they are almost feelings.',
+      heroVideoTitle: 'Studio Film · Loop',
+      interiorArtDescription:
+        'A bespoke curation and commission service for homes, offices, and hospitality spaces in Nairobi and beyond. We find — or make — the piece that completes a room.',
       aboutBio:
         'Gloriah is a Nairobi-based visual artist working with acrylics, oil, and found materials. Her work draws from the landscapes, textures, and colour fields of East Africa — abstracted until they are almost feelings.',
       aboutStatementQuote:
