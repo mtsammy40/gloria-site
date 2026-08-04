@@ -1,11 +1,10 @@
 'use client';
 
-import { useActionState, useTransition } from 'react';
-import Image from 'next/image';
-import { useState } from 'react';
+import { useActionState, useState } from 'react';
 import type { SiteSettingsRow } from '@/lib/content/settings';
-import type { SettingsState, SiteImageField } from '@/app/actions/settings';
+import type { SettingsState } from '@/app/actions/settings';
 import { deleteSiteSettingsImageAction } from '@/app/actions/settings';
+import { ImageUploadField } from '@/components/image-upload-field';
 
 type Props = {
   settings: SiteSettingsRow;
@@ -14,68 +13,11 @@ type Props = {
 
 const initial: SettingsState = { type: 'idle' };
 
-// Server Action body cap is 8mb (next.config.ts); leave headroom for the other
-// form fields and multipart overhead so a file this size never round-trips to the server.
-const MAX_FILE_SIZE_BYTES = 7 * 1024 * 1024;
-
 type FileFieldKey = 'heroPosterImage' | 'aboutPortraitImage' | 'aboutStudioImage';
 
 export function ContentForm({ settings, action }: Props) {
   const [state, formAction, isPending] = useActionState(action, initial);
-  const [posterPreview, setPosterPreview] = useState<string | null>(settings.heroPosterUrl);
-  const [portraitPreview, setPortraitPreview] = useState<string | null>(settings.aboutPortraitUrl);
-  const [studioPreview, setStudioPreview] = useState<string | null>(settings.aboutStudioUrl);
-  const [savedPosterUrl, setSavedPosterUrl] = useState<string | null>(settings.heroPosterUrl);
-  const [savedPortraitUrl, setSavedPortraitUrl] = useState<string | null>(settings.aboutPortraitUrl);
-  const [savedStudioUrl, setSavedStudioUrl] = useState<string | null>(settings.aboutStudioUrl);
-  const [fileErrors, setFileErrors] = useState<Partial<Record<FileFieldKey, string>>>({});
-  const [removeErrors, setRemoveErrors] = useState<Partial<Record<FileFieldKey, string>>>({});
-  const [posterRemoving, startPosterRemove] = useTransition();
-  const [portraitRemoving, startPortraitRemove] = useTransition();
-  const [studioRemoving, startStudioRemove] = useTransition();
-
-  function makeRemoveHandler(
-    dbField: SiteImageField,
-    errorKey: FileFieldKey,
-    startTransition: (cb: () => void | Promise<void>) => void,
-    setPreview: (url: string | null) => void,
-    setSaved: (url: string | null) => void,
-  ) {
-    return () => {
-      if (!window.confirm('Remove this image? This cannot be undone.')) return;
-      setRemoveErrors((prev) => ({ ...prev, [errorKey]: undefined }));
-      startTransition(async () => {
-        const result = await deleteSiteSettingsImageAction(dbField);
-        if (result.success) {
-          setPreview(null);
-          setSaved(null);
-        } else {
-          setRemoveErrors((prev) => ({ ...prev, [errorKey]: result.error }));
-        }
-      });
-    };
-  }
-
-  function handleFileChange(
-    field: FileFieldKey,
-    e: React.ChangeEvent<HTMLInputElement>,
-    setPreview: (url: string | null) => void
-  ) {
-    const f = e.target.files?.[0];
-    if (!f) return;
-
-    if (f.size > MAX_FILE_SIZE_BYTES) {
-      e.target.value = '';
-      setFileErrors((prev) => ({
-        ...prev,
-        [field]: `"${f.name}" is ${(f.size / (1024 * 1024)).toFixed(1)}MB — max size is ${MAX_FILE_SIZE_BYTES / (1024 * 1024)}MB.`,
-      }));
-      return;
-    }
-
-    setFileErrors((prev) => ({ ...prev, [field]: undefined }));
-    setPreview(URL.createObjectURL(f));
-  }
+  const [fileErrors, setFileErrors] = useState<Partial<Record<FileFieldKey, string | null>>>({});
 
   const hasFileErrors = Object.values(fileErrors).some(Boolean);
 
@@ -142,38 +84,16 @@ export function ContentForm({ settings, action }: Props) {
             />
           </Field>
           <Field label="Hero poster image">
-            {posterPreview && (
-              <div className="relative w-full h-40 bg-obsidian/5 rounded overflow-hidden mb-2">
-                <Image src={posterPreview} alt="Poster" fill className="object-cover" sizes="672px" />
-              </div>
-            )}
-            <input
-              type="file"
+            <ImageUploadField
               name="heroPosterImage"
-              accept="image/jpeg,image/png,image/webp"
-              onChange={(e) => handleFileChange('heroPosterImage', e, setPosterPreview)}
-              className={fileInput}
+              initialUrl={settings.heroPosterUrl}
+              alt="Poster"
+              onRemove={() => deleteSiteSettingsImageAction('heroPosterUrl')}
+              onFileErrorChange={(err) => setFileErrors((prev) => ({ ...prev, heroPosterImage: err }))}
+              previewClassName="relative w-full h-40 bg-obsidian/5 rounded overflow-hidden"
+              imageClassName="object-cover"
+              sizes="672px"
             />
-            {fileErrors.heroPosterImage && <FileError message={fileErrors.heroPosterImage} />}
-            {Boolean(savedPosterUrl) && posterPreview === savedPosterUrl && (
-              <div className="mt-2">
-                <button
-                  type="button"
-                  onClick={makeRemoveHandler(
-                    'heroPosterUrl',
-                    'heroPosterImage',
-                    startPosterRemove,
-                    setPosterPreview,
-                    setSavedPosterUrl,
-                  )}
-                  disabled={posterRemoving}
-                  className="font-sans text-xs text-obsidian/40 hover:text-mauve disabled:opacity-40 transition-colors"
-                >
-                  {posterRemoving ? 'Removing…' : 'Remove image'}
-                </button>
-                {removeErrors.heroPosterImage && <FileError message={removeErrors.heroPosterImage} />}
-              </div>
-            )}
           </Field>
         </Section>
 
@@ -196,72 +116,28 @@ export function ContentForm({ settings, action }: Props) {
             />
           </Field>
           <Field label="Portrait photo">
-            {portraitPreview && (
-              <div className="relative w-40 h-48 bg-obsidian/5 rounded overflow-hidden mb-2">
-                <Image src={portraitPreview} alt="Portrait" fill className="object-cover" sizes="160px" />
-              </div>
-            )}
-            <input
-              type="file"
+            <ImageUploadField
               name="aboutPortraitImage"
-              accept="image/jpeg,image/png,image/webp"
-              onChange={(e) => handleFileChange('aboutPortraitImage', e, setPortraitPreview)}
-              className={fileInput}
+              initialUrl={settings.aboutPortraitUrl}
+              alt="Portrait"
+              onRemove={() => deleteSiteSettingsImageAction('aboutPortraitUrl')}
+              onFileErrorChange={(err) => setFileErrors((prev) => ({ ...prev, aboutPortraitImage: err }))}
+              previewClassName="relative w-40 h-48 bg-obsidian/5 rounded overflow-hidden"
+              imageClassName="object-cover"
+              sizes="160px"
             />
-            {fileErrors.aboutPortraitImage && <FileError message={fileErrors.aboutPortraitImage} />}
-            {Boolean(savedPortraitUrl) && portraitPreview === savedPortraitUrl && (
-              <div className="mt-2">
-                <button
-                  type="button"
-                  onClick={makeRemoveHandler(
-                    'aboutPortraitUrl',
-                    'aboutPortraitImage',
-                    startPortraitRemove,
-                    setPortraitPreview,
-                    setSavedPortraitUrl,
-                  )}
-                  disabled={portraitRemoving}
-                  className="font-sans text-xs text-obsidian/40 hover:text-mauve disabled:opacity-40 transition-colors"
-                >
-                  {portraitRemoving ? 'Removing…' : 'Remove image'}
-                </button>
-                {removeErrors.aboutPortraitImage && <FileError message={removeErrors.aboutPortraitImage} />}
-              </div>
-            )}
           </Field>
           <Field label="Studio photo">
-            {studioPreview && (
-              <div className="relative w-full h-40 bg-obsidian/5 rounded overflow-hidden mb-2">
-                <Image src={studioPreview} alt="Studio" fill className="object-cover" sizes="672px" />
-              </div>
-            )}
-            <input
-              type="file"
+            <ImageUploadField
               name="aboutStudioImage"
-              accept="image/jpeg,image/png,image/webp"
-              onChange={(e) => handleFileChange('aboutStudioImage', e, setStudioPreview)}
-              className={fileInput}
+              initialUrl={settings.aboutStudioUrl}
+              alt="Studio"
+              onRemove={() => deleteSiteSettingsImageAction('aboutStudioUrl')}
+              onFileErrorChange={(err) => setFileErrors((prev) => ({ ...prev, aboutStudioImage: err }))}
+              previewClassName="relative w-full h-40 bg-obsidian/5 rounded overflow-hidden"
+              imageClassName="object-cover"
+              sizes="672px"
             />
-            {fileErrors.aboutStudioImage && <FileError message={fileErrors.aboutStudioImage} />}
-            {Boolean(savedStudioUrl) && studioPreview === savedStudioUrl && (
-              <div className="mt-2">
-                <button
-                  type="button"
-                  onClick={makeRemoveHandler(
-                    'aboutStudioUrl',
-                    'aboutStudioImage',
-                    startStudioRemove,
-                    setStudioPreview,
-                    setSavedStudioUrl,
-                  )}
-                  disabled={studioRemoving}
-                  className="font-sans text-xs text-obsidian/40 hover:text-mauve disabled:opacity-40 transition-colors"
-                >
-                  {studioRemoving ? 'Removing…' : 'Remove image'}
-                </button>
-                {removeErrors.aboutStudioImage && <FileError message={removeErrors.aboutStudioImage} />}
-              </div>
-            )}
           </Field>
         </Section>
 
@@ -380,9 +256,6 @@ export function ContentForm({ settings, action }: Props) {
 const input =
   'w-full border border-obsidian/20 bg-ivory/50 px-3 py-2 font-sans text-sm text-obsidian placeholder:text-obsidian/30 focus:outline-none focus:border-obsidian transition-colors';
 
-const fileInput =
-  'block w-full font-sans text-sm text-obsidian/60 file:mr-3 file:py-2 file:px-4 file:border-0 file:bg-obsidian file:text-ivory file:text-xs file:uppercase file:tracking-widest file:cursor-pointer hover:file:bg-mauve file:transition-colors';
-
 function Section({ heading, children }: { heading: string; children: React.ReactNode }) {
   return (
     <div className="bg-white border border-obsidian/10 rounded p-6 space-y-5">
@@ -399,8 +272,4 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
       {children}
     </div>
   );
-}
-
-function FileError({ message }: { message: string }) {
-  return <p className="mt-1.5 font-sans text-xs text-mauve">{message}</p>;
 }
