@@ -1,10 +1,11 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useTransition } from 'react';
 import Image from 'next/image';
 import { useState } from 'react';
 import type { SiteSettingsRow } from '@/lib/content/settings';
-import type { SettingsState } from '@/app/actions/settings';
+import type { SettingsState, SiteImageField } from '@/app/actions/settings';
+import { deleteSiteSettingsImageAction } from '@/app/actions/settings';
 
 type Props = {
   settings: SiteSettingsRow;
@@ -24,7 +25,36 @@ export function ContentForm({ settings, action }: Props) {
   const [posterPreview, setPosterPreview] = useState<string | null>(settings.heroPosterUrl);
   const [portraitPreview, setPortraitPreview] = useState<string | null>(settings.aboutPortraitUrl);
   const [studioPreview, setStudioPreview] = useState<string | null>(settings.aboutStudioUrl);
+  const [savedPosterUrl, setSavedPosterUrl] = useState<string | null>(settings.heroPosterUrl);
+  const [savedPortraitUrl, setSavedPortraitUrl] = useState<string | null>(settings.aboutPortraitUrl);
+  const [savedStudioUrl, setSavedStudioUrl] = useState<string | null>(settings.aboutStudioUrl);
   const [fileErrors, setFileErrors] = useState<Partial<Record<FileFieldKey, string>>>({});
+  const [removeErrors, setRemoveErrors] = useState<Partial<Record<FileFieldKey, string>>>({});
+  const [posterRemoving, startPosterRemove] = useTransition();
+  const [portraitRemoving, startPortraitRemove] = useTransition();
+  const [studioRemoving, startStudioRemove] = useTransition();
+
+  function makeRemoveHandler(
+    dbField: SiteImageField,
+    errorKey: FileFieldKey,
+    startTransition: (cb: () => void | Promise<void>) => void,
+    setPreview: (url: string | null) => void,
+    setSaved: (url: string | null) => void,
+  ) {
+    return () => {
+      if (!window.confirm('Remove this image? This cannot be undone.')) return;
+      setRemoveErrors((prev) => ({ ...prev, [errorKey]: undefined }));
+      startTransition(async () => {
+        const result = await deleteSiteSettingsImageAction(dbField);
+        if (result.success) {
+          setPreview(null);
+          setSaved(null);
+        } else {
+          setRemoveErrors((prev) => ({ ...prev, [errorKey]: result.error }));
+        }
+      });
+    };
+  }
 
   function handleFileChange(
     field: FileFieldKey,
@@ -125,6 +155,25 @@ export function ContentForm({ settings, action }: Props) {
               className={fileInput}
             />
             {fileErrors.heroPosterImage && <FileError message={fileErrors.heroPosterImage} />}
+            {Boolean(savedPosterUrl) && posterPreview === savedPosterUrl && (
+              <div className="mt-2">
+                <button
+                  type="button"
+                  onClick={makeRemoveHandler(
+                    'heroPosterUrl',
+                    'heroPosterImage',
+                    startPosterRemove,
+                    setPosterPreview,
+                    setSavedPosterUrl,
+                  )}
+                  disabled={posterRemoving}
+                  className="font-sans text-xs text-obsidian/40 hover:text-mauve disabled:opacity-40 transition-colors"
+                >
+                  {posterRemoving ? 'Removing…' : 'Remove image'}
+                </button>
+                {removeErrors.heroPosterImage && <FileError message={removeErrors.heroPosterImage} />}
+              </div>
+            )}
           </Field>
         </Section>
 
@@ -160,6 +209,25 @@ export function ContentForm({ settings, action }: Props) {
               className={fileInput}
             />
             {fileErrors.aboutPortraitImage && <FileError message={fileErrors.aboutPortraitImage} />}
+            {Boolean(savedPortraitUrl) && portraitPreview === savedPortraitUrl && (
+              <div className="mt-2">
+                <button
+                  type="button"
+                  onClick={makeRemoveHandler(
+                    'aboutPortraitUrl',
+                    'aboutPortraitImage',
+                    startPortraitRemove,
+                    setPortraitPreview,
+                    setSavedPortraitUrl,
+                  )}
+                  disabled={portraitRemoving}
+                  className="font-sans text-xs text-obsidian/40 hover:text-mauve disabled:opacity-40 transition-colors"
+                >
+                  {portraitRemoving ? 'Removing…' : 'Remove image'}
+                </button>
+                {removeErrors.aboutPortraitImage && <FileError message={removeErrors.aboutPortraitImage} />}
+              </div>
+            )}
           </Field>
           <Field label="Studio photo">
             {studioPreview && (
@@ -175,6 +243,25 @@ export function ContentForm({ settings, action }: Props) {
               className={fileInput}
             />
             {fileErrors.aboutStudioImage && <FileError message={fileErrors.aboutStudioImage} />}
+            {Boolean(savedStudioUrl) && studioPreview === savedStudioUrl && (
+              <div className="mt-2">
+                <button
+                  type="button"
+                  onClick={makeRemoveHandler(
+                    'aboutStudioUrl',
+                    'aboutStudioImage',
+                    startStudioRemove,
+                    setStudioPreview,
+                    setSavedStudioUrl,
+                  )}
+                  disabled={studioRemoving}
+                  className="font-sans text-xs text-obsidian/40 hover:text-mauve disabled:opacity-40 transition-colors"
+                >
+                  {studioRemoving ? 'Removing…' : 'Remove image'}
+                </button>
+                {removeErrors.aboutStudioImage && <FileError message={removeErrors.aboutStudioImage} />}
+              </div>
+            )}
           </Field>
         </Section>
 
