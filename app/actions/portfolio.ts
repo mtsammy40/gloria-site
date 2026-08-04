@@ -2,6 +2,7 @@
 
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
+import * as Sentry from '@sentry/nextjs';
 import { db } from '@/lib/db';
 import {
   createArtwork,
@@ -9,11 +10,13 @@ import {
   deleteArtwork,
   reorderArtworks,
   countFeaturedArtworks,
+  getArtworkById,
 } from '@/lib/content/artworks';
-import { uploadImage, UploadError } from '@/lib/blob/upload';
+import { uploadImage, deleteImage, UploadError } from '@/lib/blob/upload';
 import { verifySession } from '@/lib/auth/session';
 
 export type ArtworkFormState = { type: 'idle' } | { type: 'error'; message: string };
+export type DeleteImageResult = { success: true } | { success: false; error: string };
 
 function slugify(title: string): string {
   return title
@@ -118,7 +121,10 @@ export async function updateArtworkAction(
     featured,
   };
 
+  let previousImageUrl: string | null = null;
   if (imageFile && imageFile.size > 0) {
+    const existing = await getArtworkById(db, id);
+    previousImageUrl = existing?.imageUrl ?? null;
     try {
       patch.imageUrl = await uploadImage(imageFile, 'artworks');
     } catch (err) {
@@ -130,9 +136,39 @@ export async function updateArtworkAction(
   }
 
   await updateArtwork(db, id, patch);
+
+  if (previousImageUrl && previousImageUrl !== patch.imageUrl) {
+    try {
+      await deleteImage(previousImageUrl);
+    } catch (err) {
+      // Best-effort: the replace already succeeded, so don't roll it back or block on this.
+      Sentry.captureException(err);
+    }
+  }
+
   revalidatePath('/portfolio');
   revalidatePath('/');
   redirect('/dashboard/portfolio');
+}
+
+export async function deleteArtworkImageAction(id: string): Promise<DeleteImageResult> {
+  await verifySession();
+
+  const artwork = await getArtworkById(db, id);
+  if (!artwork) return { success: false, error: 'Artwork not found.' };
+  if (!artwork.imageUrl) return { success: true };
+
+  try {
+    await deleteImage(artwork.imageUrl);
+  } catch (err) {
+    Sentry.captureException(err);
+    return { success: false, error: 'Failed to delete image from storage. Please try again.' };
+  }
+
+  await updateArtwork(db, id, { imageUrl: null });
+  revalidatePath('/portfolio');
+  revalidatePath('/');
+  return { success: true };
 }
 
 export async function deleteArtworkAction(id: string): Promise<void> {

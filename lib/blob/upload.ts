@@ -1,7 +1,5 @@
-import { put } from '@vercel/blob';
-
-const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
-const MAX_BYTES = 10 * 1024 * 1024; // 10 MB
+import { put, del } from '@vercel/blob';
+import { ALLOWED_IMAGE_TYPES, MAX_UPLOAD_BYTES, type AllowedImageType } from './constraints';
 
 export class UploadError extends Error {
   constructor(message: string) {
@@ -11,14 +9,14 @@ export class UploadError extends Error {
 }
 
 export async function uploadImage(file: File, folder: string): Promise<string> {
-  if (!ALLOWED_TYPES.includes(file.type)) {
+  if (!ALLOWED_IMAGE_TYPES.includes(file.type as AllowedImageType)) {
     throw new UploadError(
       `Invalid file type "${file.type}". Accepted: JPEG, PNG, WebP, GIF.`,
     );
   }
-  if (file.size > MAX_BYTES) {
+  if (file.size > MAX_UPLOAD_BYTES) {
     throw new UploadError(
-      `File is too large (${(file.size / 1024 / 1024).toFixed(1)} MB). Maximum is 10 MB.`,
+      `File is too large (${(file.size / 1024 / 1024).toFixed(1)} MB). Maximum is ${MAX_UPLOAD_BYTES / 1024 / 1024} MB.`,
     );
   }
 
@@ -27,4 +25,8 @@ export async function uploadImage(file: File, folder: string): Promise<string> {
 
   const blob = await put(filename, file, { access: 'public' });
   return blob.url;
+}
+
+export async function deleteImage(url: string): Promise<void> {
+  await del(url);
 }

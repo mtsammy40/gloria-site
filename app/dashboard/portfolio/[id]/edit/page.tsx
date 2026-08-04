@@ -23,6 +23,7 @@ export default async function EditArtworkPage({ params }: Props) {
   return (
     <ArtworkForm
       action={action}
+      artworkId={id}
       heading={`Edit — ${artwork.title}`}
       featuredCapReached={featuredCapReached}
       defaultValues={{
