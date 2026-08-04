@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { db } from '@/lib/db';
 import { getSiteSettings } from '@/lib/content/settings';
 import { listFeaturedArtworks } from '@/lib/content/artworks';
+import { resolveHeroVideoSource } from '@/lib/video';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -36,6 +37,8 @@ export default async function HomePage() {
     // DB not seeded yet — render with defaults
   }
 
+  const heroVideoSource = heroVideoUrl ? resolveHeroVideoSource(heroVideoUrl) : null;
+
   // Split the tagline so the last word gets the italic mauve accent
   const taglineWords = tagline.split(' ');
   const taglineAccent = taglineWords.pop() ?? '';
@@ -45,9 +48,9 @@ export default async function HomePage() {
     <>
       {/* ── Hero: studio film ─────────────────────────────────────────────── */}
       <section className="relative h-[70vh] lg:h-[85vh] min-h-[420px] bg-sage-deep overflow-hidden">
-        {heroVideoUrl ? (
+        {heroVideoSource?.type === 'file' ? (
           <video
-            src={heroVideoUrl}
+            src={heroVideoSource.url}
             poster={heroPosterUrl ?? undefined}
             autoPlay
             muted
@@ -55,6 +58,15 @@ export default async function HomePage() {
             playsInline
             className="absolute inset-0 w-full h-full object-cover"
           />
+        ) : heroVideoSource ? (
+          <div className="absolute inset-0 overflow-hidden pointer-events-none">
+            <iframe
+              src={heroVideoSource.embedUrl}
+              title={heroVideoTitle}
+              allow="autoplay; encrypted-media; picture-in-picture"
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 border-0 w-[max(100vw,124.44vh)] h-[max(70vh,56.25vw)] lg:w-[max(100vw,151.11vh)] lg:h-[max(85vh,56.25vw)]"
+            />
+          </div>
         ) : (
           <div className="absolute inset-0 bg-gradient-to-br from-sage/15 via-sage-deep to-obsidian/50" />
         )}
