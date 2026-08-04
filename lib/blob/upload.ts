@@ -1,4 +1,4 @@
-import { put } from '@vercel/blob';
+import { put, del } from '@vercel/blob';
 
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 const MAX_BYTES = 10 * 1024 * 1024; // 10 MB
@@ -27,4 +27,8 @@ export async function uploadImage(file: File, folder: string): Promise<string> {
 
   const blob = await put(filename, file, { access: 'public' });
   return blob.url;
+}
+
+export async function deleteImage(url: string): Promise<void> {
+  await del(url);
 }

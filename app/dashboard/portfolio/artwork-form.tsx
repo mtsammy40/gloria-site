@@ -1,13 +1,15 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useTransition } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
 import type { ArtworkFormState } from '@/app/actions/portfolio';
+import { deleteArtworkImageAction } from '@/app/actions/portfolio';
 
 type Props = {
   action: (prev: ArtworkFormState, formData: FormData) => Promise<ArtworkFormState>;
+  artworkId?: string;
   defaultValues?: {
     title?: string;
     medium?: string;
@@ -24,14 +26,34 @@ type Props = {
 
 const initial: ArtworkFormState = { type: 'idle' };
 
-export function ArtworkForm({ action, defaultValues, heading, featuredCapReached = false }: Props) {
+export function ArtworkForm({ action, artworkId, defaultValues, heading, featuredCapReached = false }: Props) {
   const [state, formAction, isPending] = useActionState(action, initial);
   const [preview, setPreview] = useState<string | null>(defaultValues?.imageUrl ?? null);
+  const [savedImageUrl, setSavedImageUrl] = useState<string | null>(defaultValues?.imageUrl ?? null);
+  const [isRemoving, startRemoveTransition] = useTransition();
+  const [removeError, setRemoveError] = useState<string | null>(null);
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (file) setPreview(URL.createObjectURL(file));
   }
+
+  function handleRemoveImage() {
+    if (!artworkId) return;
+    if (!window.confirm('Remove this image? This cannot be undone.')) return;
+    setRemoveError(null);
+    startRemoveTransition(async () => {
+      const result = await deleteArtworkImageAction(artworkId);
+      if (result.success) {
+        setPreview(null);
+        setSavedImageUrl(null);
+      } else {
+        setRemoveError(result.error);
+      }
+    });
+  }
+
+  const showRemoveButton = Boolean(artworkId) && Boolean(savedImageUrl) && preview === savedImageUrl;
 
   return (
     <div className="max-w-2xl">
@@ -174,6 +196,20 @@ export function ArtworkForm({ action, defaultValues, heading, featuredCapReached
               className="mt-2 block w-full font-sans text-sm text-obsidian/60 file:mr-3 file:py-2 file:px-4 file:border-0 file:bg-obsidian file:text-ivory file:text-xs file:uppercase file:tracking-widest file:cursor-pointer hover:file:bg-mauve file:transition-colors"
             />
           </label>
+
+          {showRemoveButton && (
+            <div>
+              <button
+                type="button"
+                onClick={handleRemoveImage}
+                disabled={isRemoving}
+                className="font-sans text-xs text-obsidian/40 hover:text-mauve disabled:opacity-40 transition-colors"
+              >
+                {isRemoving ? 'Removing…' : 'Remove image'}
+              </button>
+              {removeError && <p className="mt-1 font-sans text-xs text-mauve">{removeError}</p>}
+            </div>
+          )}
         </div>
 
         <div className="flex items-center justify-end gap-4 pb-4">
