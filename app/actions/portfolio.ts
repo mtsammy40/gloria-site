@@ -173,6 +173,17 @@ export async function deleteArtworkImageAction(id: string): Promise<DeleteImageR
 
 export async function deleteArtworkAction(id: string): Promise<void> {
   await verifySession();
+
+  const artwork = await getArtworkById(db, id);
+  if (artwork?.imageUrl) {
+    try {
+      await deleteImage(artwork.imageUrl);
+    } catch (err) {
+      // Best-effort: don't block deleting the record on a storage cleanup failure.
+      Sentry.captureException(err);
+    }
+  }
+
   await deleteArtwork(db, id);
   revalidatePath('/portfolio');
   revalidatePath('/');
