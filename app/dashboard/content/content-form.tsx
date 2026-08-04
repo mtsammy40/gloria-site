@@ -13,11 +13,41 @@ type Props = {
 
 const initial: SettingsState = { type: 'idle' };
 
+// Server Action body cap is 8mb (next.config.ts); leave headroom for the other
+// form fields and multipart overhead so a file this size never round-trips to the server.
+const MAX_FILE_SIZE_BYTES = 7 * 1024 * 1024;
+
+type FileFieldKey = 'heroPosterImage' | 'aboutPortraitImage' | 'aboutStudioImage';
+
 export function ContentForm({ settings, action }: Props) {
   const [state, formAction, isPending] = useActionState(action, initial);
   const [posterPreview, setPosterPreview] = useState<string | null>(settings.heroPosterUrl);
   const [portraitPreview, setPortraitPreview] = useState<string | null>(settings.aboutPortraitUrl);
   const [studioPreview, setStudioPreview] = useState<string | null>(settings.aboutStudioUrl);
+  const [fileErrors, setFileErrors] = useState<Partial<Record<FileFieldKey, string>>>({});
+
+  function handleFileChange(
+    field: FileFieldKey,
+    e: React.ChangeEvent<HTMLInputElement>,
+    setPreview: (url: string | null) => void
+  ) {
+    const f = e.target.files?.[0];
+    if (!f) return;
+
+    if (f.size > MAX_FILE_SIZE_BYTES) {
+      e.target.value = '';
+      setFileErrors((prev) => ({
+        ...prev,
+        [field]: `"${f.name}" is ${(f.size / (1024 * 1024)).toFixed(1)}MB — max size is ${MAX_FILE_SIZE_BYTES / (1024 * 1024)}MB.`,
+      }));
+      return;
+    }
+
+    setFileErrors((prev) => ({ ...prev, [field]: undefined }));
+    setPreview(URL.createObjectURL(f));
+  }
+
+  const hasFileErrors = Object.values(fileErrors).some(Boolean);
 
   return (
     <div className="max-w-2xl">
@@ -86,12 +116,10 @@ export function ContentForm({ settings, action }: Props) {
               type="file"
               name="heroPosterImage"
               accept="image/jpeg,image/png,image/webp"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) setPosterPreview(URL.createObjectURL(f));
-              }}
+              onChange={(e) => handleFileChange('heroPosterImage', e, setPosterPreview)}
               className={fileInput}
             />
+            {fileErrors.heroPosterImage && <FileError message={fileErrors.heroPosterImage} />}
           </Field>
         </Section>
 
@@ -123,12 +151,10 @@ export function ContentForm({ settings, action }: Props) {
               type="file"
               name="aboutPortraitImage"
               accept="image/jpeg,image/png,image/webp"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) setPortraitPreview(URL.createObjectURL(f));
-              }}
+              onChange={(e) => handleFileChange('aboutPortraitImage', e, setPortraitPreview)}
               className={fileInput}
             />
+            {fileErrors.aboutPortraitImage && <FileError message={fileErrors.aboutPortraitImage} />}
           </Field>
           <Field label="Studio photo">
             {studioPreview && (
@@ -140,12 +166,10 @@ export function ContentForm({ settings, action }: Props) {
               type="file"
               name="aboutStudioImage"
               accept="image/jpeg,image/png,image/webp"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) setStudioPreview(URL.createObjectURL(f));
-              }}
+              onChange={(e) => handleFileChange('aboutStudioImage', e, setStudioPreview)}
               className={fileInput}
             />
+            {fileErrors.aboutStudioImage && <FileError message={fileErrors.aboutStudioImage} />}
           </Field>
         </Section>
 
@@ -250,7 +274,7 @@ export function ContentForm({ settings, action }: Props) {
         <div className="flex justify-end pb-4">
           <button
             type="submit"
-            disabled={isPending}
+            disabled={isPending || hasFileErrors}
             className="bg-obsidian text-ivory font-sans text-xs uppercase tracking-widest px-8 py-3 hover:bg-mauve transition-colors disabled:opacity-50"
           >
             {isPending ? 'Saving…' : 'Save settings'}
@@ -283,4 +307,8 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
       {children}
     </div>
   );
+}
+
+function FileError({ message }: { message: string }) {
+  return <p className="mt-1.5 font-sans text-xs text-mauve">{message}</p>;
 }
