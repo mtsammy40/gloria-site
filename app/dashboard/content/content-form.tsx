@@ -93,9 +93,14 @@ export function ContentForm({ settings, action }: Props) {
               type="url"
               name="heroVideoUrl"
               defaultValue={settings.heroVideoUrl ?? ''}
-              placeholder="https://…"
+              placeholder="YouTube / Vimeo link, or a direct .mp4 URL"
               className={input}
             />
+            <p className="mt-1.5 font-sans text-xs text-obsidian/40">
+              YouTube and Vimeo links autoplay muted &amp; looped via their embed player. Google
+              Drive share links aren&apos;t supported — use a YouTube/Vimeo link or a direct
+              video file URL instead.
+            </p>
           </Field>
           <Field label="Hero video title (overlay, bottom left)">
             <input
