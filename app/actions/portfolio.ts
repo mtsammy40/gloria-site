@@ -18,6 +18,13 @@ import { verifySession } from '@/lib/auth/session';
 export type ArtworkFormState = { type: 'idle' } | { type: 'error'; message: string };
 export type DeleteImageResult = { success: true } | { success: false; error: string };
 
+// Every artwork page shows its neighbours, so any artwork change can affect all of them.
+function revalidateArtworkPages() {
+  revalidatePath('/portfolio');
+  revalidatePath('/(site)/portfolio/[slug]', 'page');
+  revalidatePath('/');
+}
+
 function slugify(title: string): string {
   return title
     .toLowerCase()
@@ -88,8 +95,7 @@ export async function createArtworkAction(
     return { type: 'error', message: 'Failed to save artwork.' };
   }
 
-  revalidatePath('/portfolio');
-  revalidatePath('/');
+  revalidateArtworkPages();
   redirect('/dashboard/portfolio');
 }
 
@@ -146,8 +152,7 @@ export async function updateArtworkAction(
     }
   }
 
-  revalidatePath('/portfolio');
-  revalidatePath('/');
+  revalidateArtworkPages();
   redirect('/dashboard/portfolio');
 }
 
@@ -166,8 +171,7 @@ export async function deleteArtworkImageAction(id: string): Promise<DeleteImageR
   }
 
   await updateArtwork(db, id, { imageUrl: null });
-  revalidatePath('/portfolio');
-  revalidatePath('/');
+  revalidateArtworkPages();
   return { success: true };
 }
 
@@ -185,13 +189,12 @@ export async function deleteArtworkAction(id: string): Promise<void> {
   }
 
   await deleteArtwork(db, id);
-  revalidatePath('/portfolio');
-  revalidatePath('/');
+  revalidateArtworkPages();
   redirect('/dashboard/portfolio');
 }
 
 export async function reorderArtworksAction(orderedIds: string[]): Promise<void> {
   await verifySession();
   await reorderArtworks(db, orderedIds);
-  revalidatePath('/portfolio');
+  revalidateArtworkPages();
 }

@@ -7,6 +7,7 @@ import {
   getProductById,
   updateProduct,
   isProductAvailable,
+  listAvailableProductsForArtwork,
 } from './products';
 import type { DB } from '@/lib/db';
 
@@ -91,5 +92,26 @@ describe('products content repository', () => {
 
     const updated = await updateProduct(db, product.id, { priceKes: 60000 });
     expect(updated?.priceKes).toBe(60000);
+  });
+
+  it('listAvailableProductsForArtwork returns only that artwork\'s buyable products, originals first', async () => {
+    const art = await createArtwork(db, { title: 'Shop Link', slug: 'shop-link', medium: 'Oil' });
+    const other = await createArtwork(db, { title: 'Other', slug: 'shop-link-other', medium: 'Oil' });
+
+    const print = await createProduct(db, { artworkId: art.id, type: 'print', priceKes: 9000, editionSize: 20, stockRemaining: 5 });
+    const original = await createProduct(db, { artworkId: art.id, type: 'original', priceKes: 90000, stockRemaining: 1 });
+    await createProduct(db, { artworkId: art.id, type: 'print', priceKes: 9000, stockRemaining: 0 });
+    await createProduct(db, { artworkId: art.id, type: 'original', priceKes: 1, stockRemaining: 1, manuallyMarkedSold: true });
+    await createProduct(db, { artworkId: other.id, type: 'original', priceKes: 1, stockRemaining: 1 });
+
+    const available = await listAvailableProductsForArtwork(db, art.id);
+    expect(available.map((p) => p.id)).toEqual([original.id, print.id]);
+  });
+
+  it('listAvailableProductsForArtwork returns nothing when all products are sold', async () => {
+    const art = await createArtwork(db, { title: 'All Sold', slug: 'all-sold', medium: 'Oil' });
+    await createProduct(db, { artworkId: art.id, type: 'original', priceKes: 1, stockRemaining: 0 });
+
+    expect(await listAvailableProductsForArtwork(db, art.id)).toEqual([]);
   });
 });
