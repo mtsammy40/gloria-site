@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach, afterAll } from 'vitest';
 import { createTestDb } from './test-db';
 import {
   createArtwork,
@@ -9,15 +9,18 @@ import {
   updateArtwork,
   deleteArtwork,
   reorderArtworks,
+  getArtworkNeighbours,
 } from './artworks';
 import type { DB } from '@/lib/db';
 
 let db: DB;
+let truncateAll: () => Promise<void>;
 
 beforeAll(async () => {
   const ctx = await createTestDb();
   db = ctx.db;
-  await ctx.truncateAll();
+  truncateAll = ctx.truncateAll;
+  await truncateAll();
 });
 
 describe('artworks content repository', () => {
@@ -102,5 +105,55 @@ describe('artworks content repository', () => {
   it('returns null for unknown slug', async () => {
     const found = await getArtworkBySlug(db, 'no-such-slug');
     expect(found).toBeNull();
+  });
+});
+
+describe('getArtworkNeighbours', () => {
+  beforeEach(async () => {
+    await truncateAll();
+  });
+
+  it('returns previous and next in portfolio order', async () => {
+    await createArtwork(db, { title: 'Third', slug: 'third', medium: 'Oil', displayOrder: 2 });
+    await createArtwork(db, { title: 'First', slug: 'first', medium: 'Oil', displayOrder: 0 });
+    await createArtwork(db, { title: 'Second', slug: 'second', medium: 'Oil', displayOrder: 1 });
+
+    const n = await getArtworkNeighbours(db, 'second');
+    expect(n.previous).toEqual({ slug: 'first', title: 'First' });
+    expect(n.next).toEqual({ slug: 'third', title: 'Third' });
+  });
+
+  it('does not wrap at the first and last artwork', async () => {
+    await createArtwork(db, { title: 'First', slug: 'first', medium: 'Oil', displayOrder: 0 });
+    await createArtwork(db, { title: 'Last', slug: 'last', medium: 'Oil', displayOrder: 1 });
+
+    const first = await getArtworkNeighbours(db, 'first');
+    expect(first.previous).toBeNull();
+    expect(first.next?.slug).toBe('last');
+
+    const last = await getArtworkNeighbours(db, 'last');
+    expect(last.previous?.slug).toBe('first');
+    expect(last.next).toBeNull();
+  });
+
+  it('returns no neighbours when there is only one artwork', async () => {
+    await createArtwork(db, { title: 'Only', slug: 'only', medium: 'Oil' });
+    expect(await getArtworkNeighbours(db, 'only')).toEqual({ previous: null, next: null });
+  });
+
+  it('follows the order after a reorder', async () => {
+    const a = await createArtwork(db, { title: 'A', slug: 'a', medium: 'Oil', displayOrder: 0 });
+    const b = await createArtwork(db, { title: 'B', slug: 'b', medium: 'Oil', displayOrder: 1 });
+
+    await reorderArtworks(db, [b.id, a.id]);
+
+    const n = await getArtworkNeighbours(db, 'a');
+    expect(n.previous?.slug).toBe('b');
+    expect(n.next).toBeNull();
+  });
+
+  it('returns no neighbours for an unknown slug', async () => {
+    await createArtwork(db, { title: 'A', slug: 'a', medium: 'Oil' });
+    expect(await getArtworkNeighbours(db, 'nope')).toEqual({ previous: null, next: null });
   });
 });

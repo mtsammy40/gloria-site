@@ -154,7 +154,7 @@ export default async function HomePage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
               {featuredArtworks.map((artwork) => (
                 <article key={artwork.id} className="group">
-                  <Link href={`/portfolio#${artwork.slug}`} className="block">
+                  <Link href={`/portfolio/${artwork.slug}`} className="block">
                     {artwork.imageUrl ? (
                       <div className="relative aspect-[4/5] overflow-hidden bg-obsidian/5 mb-4">
                         <Image

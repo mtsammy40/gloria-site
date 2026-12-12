@@ -41,6 +41,8 @@ export async function createProductAction(
   }
 
   revalidatePath('/shop');
+  // Artwork pages link to their available shop products.
+  revalidatePath('/(site)/portfolio/[slug]', 'page');
   redirect('/dashboard/shop');
 }
 
@@ -62,6 +64,8 @@ export async function updateProductAction(
 
   await updateProduct(db, id, { priceKes, stockRemaining, editionSize, description, manuallyMarkedSold });
   revalidatePath('/shop');
+  // Artwork pages link to their available shop products.
+  revalidatePath('/(site)/portfolio/[slug]', 'page');
   redirect('/dashboard/shop');
 }
 
@@ -69,5 +73,7 @@ export async function deleteProductAction(id: string): Promise<void> {
   await verifySession();
   await deleteProduct(db, id);
   revalidatePath('/shop');
+  // Artwork pages link to their available shop products.
+  revalidatePath('/(site)/portfolio/[slug]', 'page');
   redirect('/dashboard/shop');
 }

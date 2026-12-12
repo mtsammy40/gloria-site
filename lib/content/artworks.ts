@@ -34,6 +34,28 @@ export async function getArtworkBySlug(db: DB, slug: string): Promise<ArtworkRow
   return row ?? null;
 }
 
+export type ArtworkLink = Pick<ArtworkRow, 'slug' | 'title'>;
+export type ArtworkNeighbours = { previous: ArtworkLink | null; next: ArtworkLink | null };
+
+/**
+ * The artworks either side of `slug` in portfolio order (same order as listArtworks).
+ * Does not wrap: the first artwork has no previous, the last has no next.
+ */
+export async function getArtworkNeighbours(db: DB, slug: string): Promise<ArtworkNeighbours> {
+  const ordered = await db
+    .select({ slug: artworks.slug, title: artworks.title })
+    .from(artworks)
+    .orderBy(asc(artworks.displayOrder), asc(artworks.createdAt));
+
+  const index = ordered.findIndex((a) => a.slug === slug);
+  if (index === -1) return { previous: null, next: null };
+
+  return {
+    previous: ordered[index - 1] ?? null,
+    next: ordered[index + 1] ?? null,
+  };
+}
+
 export async function getArtworkById(db: DB, id: string): Promise<ArtworkRow | null> {
   const [row] = await db.select().from(artworks).where(eq(artworks.id, id)).limit(1);
   return row ?? null;

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import type { ArtworkRow } from '@/lib/content/artworks';
 
 type Props = {
@@ -46,35 +47,39 @@ export function PortfolioGrid({ artworks, mediums }: Props) {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12 lg:gap-x-8 lg:gap-y-16">
           {filtered.map((artwork) => (
             <article key={artwork.id} id={artwork.slug} className="group">
-              {artwork.imageUrl ? (
-                <div className="relative aspect-[4/5] overflow-hidden bg-obsidian/5 mb-4">
-                  <Image
-                    src={artwork.imageUrl}
-                    alt={artwork.title}
-                    fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-700"
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  />
-                </div>
-              ) : (
-                <div className="aspect-[4/5] bg-obsidian/5 mb-4 flex items-end p-4">
-                  <span className="font-display italic text-obsidian/20 text-sm">
-                    Image coming soon
-                  </span>
-                </div>
-              )}
-
-              <div>
-                <h2 className="font-display italic text-lg text-obsidian">{artwork.title}</h2>
-                <p className="font-sans text-xs text-obsidian/50 mt-1 leading-relaxed">
-                  {[artwork.medium, artwork.dimensions, artwork.year].filter(Boolean).join(' · ')}
-                </p>
-                {artwork.description && (
-                  <p className="font-sans text-sm text-obsidian/60 mt-2 leading-relaxed line-clamp-3">
-                    {artwork.description}
-                  </p>
+              <Link href={`/portfolio/${artwork.slug}`} className="block">
+                {artwork.imageUrl ? (
+                  <div className="relative aspect-[4/5] overflow-hidden bg-obsidian/5 mb-4">
+                    <Image
+                      src={artwork.imageUrl}
+                      alt={artwork.title}
+                      fill
+                      className="object-cover group-hover:scale-105 transition-transform duration-700"
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    />
+                  </div>
+                ) : (
+                  <div className="aspect-[4/5] bg-obsidian/5 mb-4 flex items-end p-4">
+                    <span className="font-display italic text-obsidian/20 text-sm">
+                      Image coming soon
+                    </span>
+                  </div>
                 )}
-              </div>
+
+                <div>
+                  <h2 className="font-display italic text-lg text-obsidian group-hover:text-mauve transition-colors">
+                    {artwork.title}
+                  </h2>
+                  <p className="font-sans text-xs text-obsidian/50 mt-1 leading-relaxed">
+                    {[artwork.medium, artwork.dimensions, artwork.year].filter(Boolean).join(' · ')}
+                  </p>
+                  {artwork.description && (
+                    <p className="font-sans text-sm text-obsidian/60 mt-2 leading-relaxed line-clamp-3">
+                      {artwork.description}
+                    </p>
+                  )}
+                </div>
+              </Link>
             </article>
           ))}
         </div>

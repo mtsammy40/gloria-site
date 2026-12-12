@@ -1,4 +1,4 @@
-import { and, asc, eq } from 'drizzle-orm';
+import { and, asc, eq, gt } from 'drizzle-orm';
 import type { DB } from '@/lib/db';
 import { products, artworks } from '@/lib/db/schema';
 
@@ -47,6 +47,24 @@ export async function listProductsByArtworkSlug(
     .where(eq(artworks.slug, slug))
     .orderBy(asc(products.createdAt));
   return rows.map(({ product, artwork }) => ({ ...product, artwork }));
+}
+
+/** Products for one artwork that can currently be bought (same rule as isProductAvailable). */
+export async function listAvailableProductsForArtwork(
+  db: DB,
+  artworkId: string,
+): Promise<ProductRow[]> {
+  return db
+    .select()
+    .from(products)
+    .where(
+      and(
+        eq(products.artworkId, artworkId),
+        eq(products.manuallyMarkedSold, false),
+        gt(products.stockRemaining, 0),
+      ),
+    )
+    .orderBy(asc(products.type), asc(products.createdAt));
 }
 
 export async function createProduct(db: DB, input: CreateProductInput): Promise<ProductRow> {
